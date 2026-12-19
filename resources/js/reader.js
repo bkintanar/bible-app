@@ -1,5 +1,6 @@
 // Reader page behaviour: text size, dark mode, swipe / page peel, keyboard navigation.
 // A Vite entry (cached, immutable) instead of ~11 KB of inline script on every chapter page.
+import { initVerseActions } from './verse-actions.js';
 
 // Reader text size is stored locally across chapters.
 const READER_FONT_SIZES = ['sm', 'base', 'lg', 'xl', '2xl'];
@@ -299,6 +300,7 @@ function navigateToChapter(url) {
 
 // Page entrance animation
 document.addEventListener('DOMContentLoaded', function() {
+    initVerseActions();
     const currentPage = document.querySelector('.page-current');
 
     if (currentPage) {

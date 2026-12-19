@@ -9,7 +9,7 @@ except for the reader's own localStorage in a throwaway browser profile.
 
 Covers: selector open/pick/Escape/focus return, arrow keys (also blocked while the selector is
 open), pinch resizing and persistence, dark mode, Strong's off by default + toggle + popover, book title and
-colophon, in-chapter search focus and results,
+colophon, verse selection and highlights, in-chapter search focus and results,
 touch swipes, printing (WebDriver Print -> PDF page count), and the PWA (installable, offline page). Screenshots land in <out>.
 """
 import base64, json, socket, subprocess, sys, threading, time, urllib.request
@@ -211,6 +211,23 @@ try:
     check('pinching inward restores the default text size', js("return document.documentElement.getAttribute('data-font-size')") == 'base')
 
     check('pinching leaves the viewport scale and chapter unchanged', js('return [visualViewport.scale, location.pathname]') == [scale, '/books/Gen/chapters/1'])
+
+    # Verse actions: selection stays in chapter order and highlights survive a reload.
+    go('/books/Gen/chapters/3')
+    wait("document.getElementById('verse-1')?.getAttribute('role') === 'button'")
+    click('#verse-2'); click('#verse-1')
+    check('multiple verses can be selected', js("return document.querySelector('[data-verse-count]').textContent") == '2 verses selected')
+    click('[aria-label="Highlight pink"]')
+    go('/books/Gen/chapters/3')
+    check('highlights survive a reload', wait("document.querySelectorAll('.page-current [data-verse-colour=pink]').length === 2"))
+    click('#verse-1')
+    click('[data-verse-action=remove]')
+    check('removing a highlight affects only the selected verse', js(
+        "return !document.getElementById('verse-1').dataset.verseColour && document.getElementById('verse-2').dataset.verseColour === 'pink'"))
+    check('the old-style numeral font loads', jsa(
+        "const done = arguments[0]; document.fonts.ready.then(() => done("
+        "[...document.fonts].some(font => font.family.includes('Chapter Numerals') && font.status === 'loaded')"
+        " && getComputedStyle(document.querySelector('.page-current .chapter-number')).fontVariantNumeric === 'oldstyle-nums'));"))
 
     # Print (WebDriver Print Page -> PDF)
     go('/books/Matt/chapters/5'); time.sleep(1.5)

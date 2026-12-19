@@ -19,6 +19,24 @@
     html[data-font-size="xl"] .reader-text { font-size: 1.875rem; }
     html[data-font-size="2xl"] .reader-text { font-size: 2.25rem; }
 
+    @font-face {
+        font-family: 'Chapter Numerals';
+        src: url('/fonts/source-serif-4-chapter-numerals.woff2') format('woff2');
+        font-weight: 600;
+        font-display: swap;
+        unicode-range: U+0030-0039;
+    }
+
+    .chapter-number {
+        float: left;
+        margin-right: .5rem;
+        font-family: 'Chapter Numerals', Georgia, serif;
+        font-size: 4rem;
+        font-variant-numeric: oldstyle-nums;
+        font-weight: 600;
+        line-height: 3.2rem;
+    }
+
     .book-container {
         perspective: 1000px;
         transform-style: preserve-3d;
@@ -26,6 +44,27 @@
 
     /* The chapter handles pinching while the browser still handles vertical scrolling. */
     .chapter-touch-area { touch-action: pan-y; }
+
+    .page-current [id^="verse-"][role="button"] { cursor: pointer; }
+    .page-current [id^="verse-"][aria-pressed="true"] {
+        text-decoration: underline dotted;
+        text-underline-offset: .22em;
+    }
+    .page-current [id^="verse-"]:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+    }
+
+    [data-verse-colour="yellow"] { --verse-highlight: #fef08a; }
+    [data-verse-colour="green"] { --verse-highlight: #bbf7d0; }
+    [data-verse-colour="blue"] { --verse-highlight: #bfdbfe; }
+    [data-verse-colour="pink"] { --verse-highlight: #fbcfe8; }
+    .dark .page-current [data-verse-colour="yellow"] { --verse-highlight: #5b4618; }
+    .dark .page-current [data-verse-colour="green"] { --verse-highlight: #174631; }
+    .dark .page-current [data-verse-colour="blue"] { --verse-highlight: #203a61; }
+    .dark .page-current [data-verse-colour="pink"] { --verse-highlight: #512c49; }
+    .verse-swatch, .page-current [data-verse-colour] { background-color: var(--verse-highlight); }
+    [data-verse-toolbar] { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
 
     .page {
         transform-style: preserve-3d;

@@ -22,6 +22,9 @@
     @endphp
     <!-- Main Content - Scrollable -->
     <main id="main" tabindex="-1" class="flex-1 overflow-hidden book-container focus:outline-none"
+         data-verse-chapter="{{ $bookOsisId }}.{{ $chapterNumber }}"
+         data-verse-reference="{{ ($currentBook['name'] ?? $bookOsisId) . ' ' . $chapterNumber }}"
+         data-verse-translation="{{ $currentTranslation['abbreviation'] ?? 'KJV' }}"
          data-prev-url="{{ $nav['prev']['url'] ?? '' }}"
          data-next-url="{{ $nav['next']['url'] ?? '' }}"
          style="--peel-progress: 0;">
@@ -223,6 +226,8 @@
             </div>
         </div>
     </main>
+
+    @include('livewire.partials.verse-actions')
 
     {{-- FLOATING NAVIGATION BUTTONS --}}
     <!-- Floating Previous Chapter Button (Left Side) -->
