@@ -12,11 +12,72 @@ open), A-/A+ and persistence, dark mode, Strong's off by default + toggle + popo
 colophon, in-chapter search focus and results,
 touch swipes, printing (WebDriver Print -> PDF page count), and the PWA (installable, offline page). Screenshots land in <out>.
 """
-import base64, json, subprocess, sys, time, urllib.request
+import base64, json, socket, subprocess, sys, threading, time, urllib.request
 
 CD = sys.argv[1]; OUT = sys.argv[2]; BASE = 'https://bible.b8.co.nz'
 proc = subprocess.Popen([CD, '--port=9515'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1.5)
+
+class Network:
+    """The browser's only way out: a CONNECT proxy that can be cut. DevTools' offline emulation covers
+    the page but not its service worker, whose fetch would still succeed."""
+    def __init__(self):
+        self.online, self.open = True, set()
+        self.server = socket.create_server(('127.0.0.1', 0))
+        self.port = self.server.getsockname()[1]
+        threading.Thread(target=self.accept, daemon=True).start()
+
+    def accept(self):
+        while True:
+            client = self.server.accept()[0]
+            threading.Thread(target=self.tunnel, args=(client,), daemon=True).start()
+
+    def tunnel(self, client):
+        upstream = None
+        self.open.add(client)
+        try:
+            head = b''
+            while b'\r\n\r\n' not in head:
+                chunk = client.recv(4096)
+                if not chunk: return
+                head += chunk
+            method, target = head.split()[:2]
+            if method != b'CONNECT' or not self.online: return
+            host, port = target.decode().rsplit(':', 1)
+            upstream = socket.create_connection((host, int(port)), timeout=20); upstream.settimeout(None)
+            self.open.add(upstream)
+            if not self.online: return
+            client.sendall(b'HTTP/1.1 200 OK\r\n\r\n')
+            threading.Thread(target=self.pipe, args=(upstream, client), daemon=True).start()
+            self.pipe(client, upstream)
+        except OSError:
+            pass
+        finally:
+            self.close(client, upstream)
+
+    def pipe(self, source, sink):
+        try:
+            while data := source.recv(65536): sink.sendall(data)
+        except OSError:
+            pass
+        finally:
+            self.close(source, sink)
+
+    def close(self, *sockets):
+        for s in filter(None, sockets):
+            self.open.discard(s)
+            try: s.shutdown(socket.SHUT_RDWR)
+            except OSError: pass
+            s.close()
+
+    def cut(self):
+        self.online = False
+        self.close(*list(self.open))
+
+    def restore(self):
+        self.online = True
+
+network = Network()
 
 def call(method, path, body=None):
     req = urllib.request.Request('http://127.0.0.1:9515' + path, method=method,
@@ -31,7 +92,8 @@ def check(name, ok, detail=''):
 
 try:
     sid = call('POST', '/session', {'capabilities': {'alwaysMatch': {'browserName': 'chrome', 'goog:chromeOptions': {
-        'args': ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--window-size=1280,900']}}}})['sessionId']
+        'args': ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--window-size=1280,900',
+                 f'--proxy-server=http://127.0.0.1:{network.port}']}}}})['sessionId']
     S = f'/session/{sid}'
     js = lambda script, *args: call('POST', f'{S}/execute/sync', {'script': script, 'args': list(args)})
     jsa = lambda script: call('POST', f'{S}/execute/async', {'script': script, 'args': []})
@@ -169,13 +231,12 @@ try:
     # Headless Chrome always runs in an incognito-like profile, which is never installable itself.
     errors = [e['errorId'] for e in errors if e['errorId'] != 'in-incognito']
     check('Chrome finds no installability errors', errors == [], str(errors))
-    cdp('Network.enable', {})
-    cdp('Network.emulateNetworkConditions', {'offline': True, 'latency': 0, 'downloadThroughput': -1, 'uploadThroughput': -1})
+    network.cut()
     go('/books/Exod/chapters/1'); time.sleep(0.5)
     page = js("return [document.title, document.body.innerText]")
     check('offline, the last chapter read is shown', page[0] == 'Bible offline' and 'the heavens and the earth were finished' in page[1], page[0])
     shot('08-offline')
-    cdp('Network.emulateNetworkConditions', {'offline': False, 'latency': 0, 'downloadThroughput': -1, 'uploadThroughput': -1})
+    network.restore()
     go('/books/Exod/chapters/1'); time.sleep(1.0)
     check('back online, the live page loads', js("return !!document.getElementById('verse-1')"))
 
