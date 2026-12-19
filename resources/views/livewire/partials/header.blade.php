@@ -98,14 +98,6 @@
                 </div>
 
                 <div class="flex items-center space-x-2">
-                    <!-- Text size (client-side, remembered in localStorage) -->
-                    <div class="flex items-center" role="group" aria-label="Text size">
-                        <button type="button" onclick="readerFontSize(-1)" title="Smaller text" aria-label="Smaller text"
-                                class="min-w-[44px] min-h-[44px] px-2 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-serif text-sm">A&minus;</button>
-                        <button type="button" onclick="readerFontSize(1)" title="Larger text" aria-label="Larger text"
-                                class="min-w-[44px] min-h-[44px] px-2 py-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors font-serif text-lg">A+</button>
-                    </div>
-
                     <!-- Search Toggle -->
                     <button type="button" x-ref="searchToggle" @click="searching = true" aria-label="Search"
 

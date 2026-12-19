@@ -1,8 +1,7 @@
 // Reader page behaviour: text size, dark mode, swipe / page peel, keyboard navigation.
 // A Vite entry (cached, immutable) instead of ~11 KB of inline script on every chapter page.
-// Module scope: the two functions called from inline onclick handlers are exposed on window.
 
-// Reader text size: A-/A+ in the header. Client-side only (it used to be a Livewire round-trip).
+// Reader text size is stored locally across chapters.
 const READER_FONT_SIZES = ['sm', 'base', 'lg', 'xl', '2xl'];
 function readerFontSize(step) {
     const root = document.documentElement;
@@ -22,6 +21,12 @@ let touchStartTime = null;
 let isSwiping = false;
 let isPeeling = false;
 let peelDirection = null; // 'left' or 'right'
+let pinchDistance = null;
+const PINCH_SIZE_STEP = 1.2;
+
+function getPinchDistance([first, second]) {
+    return Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY);
+}
 
 // Swipe gesture configuration
 const SWIPE_CONFIG = {
@@ -52,8 +57,14 @@ function getNavigationUrls() {
 
 // Touch event handlers
 function handleTouchStart(e) {
-    // Only handle single finger touches
-    if (e.touches.length !== 1) return;
+    if (e.touches.length !== 1) {
+        if (isPeeling) snapBackPage();
+        resetTouch();
+        if (e.touches.length === 2 && e.target.closest('.chapter-touch-area')) {
+            pinchDistance = getPinchDistance(e.touches);
+        }
+        return;
+    }
 
     const touch = e.touches[0];
     touchStartX = touch.clientX;
@@ -63,6 +74,19 @@ function handleTouchStart(e) {
 }
 
 function handleTouchMove(e) {
+    if (pinchDistance !== null && e.touches.length === 2) {
+        if (e.cancelable) e.preventDefault();
+        const distance = getPinchDistance(e.touches);
+        if (distance === 0) return;
+        if (pinchDistance > 0) {
+            const steps = Math.trunc(Math.log(distance / pinchDistance) / Math.log(PINCH_SIZE_STEP));
+            if (steps === 0) return;
+            readerFontSize(steps);
+        }
+        pinchDistance = distance;
+        return;
+    }
+
     // === null, not falsy: a touch at x = 0 (the screen edge) is a real touch.
     if (touchStartX === null || touchStartY === null) return;
 
@@ -155,6 +179,7 @@ function handleTouchEnd(e) {
 }
 
 function resetTouch() {
+    pinchDistance = null;
     touchStartX = null;
     touchStartY = null;
     touchStartTime = null;
@@ -402,5 +427,3 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') strongsPopover.hide(); });
 document.addEventListener('scroll', () => strongsPopover.hide(), true);
-
-Object.assign(window, { readerFontSize }); // toggleDarkMode lives in partials/dark-mode-head

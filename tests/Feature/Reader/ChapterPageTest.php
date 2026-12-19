@@ -154,7 +154,7 @@ it('names and describes its controls for assistive technology', function () {
 
     expect($html)->toContain('aria-label="Strong\'s numbers" aria-pressed="false"')
         ->and($html)->toContain('aria-label="Toggle dark mode"')
-        ->and($html)->toContain('aria-label="Smaller text"')
+        ->and($html)->not->toContain('aria-label="Smaller text"', 'aria-label="Larger text"')
         ->and($html)->toContain('aria-label="Search the Bible"')
         ->and($html)->toMatch('/class="page-content [^"]*"\s*tabindex="0" role="region" aria-label="John 3"/')
         ->and($html)->toContain('x-trap.noscroll.inert="selector"')

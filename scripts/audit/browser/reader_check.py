@@ -8,7 +8,7 @@ except for the reader's own localStorage in a throwaway browser profile.
     python3 scripts/audit/browser/reader_check.py /tmp/cd/chromedriver/linux-$V/chromedriver-linux64/chromedriver /tmp/out
 
 Covers: selector open/pick/Escape/focus return, arrow keys (also blocked while the selector is
-open), A-/A+ and persistence, dark mode, Strong's off by default + toggle + popover, book title and
+open), pinch resizing and persistence, dark mode, Strong's off by default + toggle + popover, book title and
 colophon, in-chapter search focus and results,
 touch swipes, printing (WebDriver Print -> PDF page count), and the PWA (installable, offline page). Screenshots land in <out>.
 """
@@ -128,17 +128,6 @@ try:
     check('focus returns to the chapter heading', js("return document.activeElement === document.querySelector('h1 button')"),
           js("return document.activeElement && (document.activeElement.tagName + ' ' + (document.activeElement.textContent||'').trim().slice(0,30))"))
 
-    # Text size
-    before = js("return parseFloat(getComputedStyle(document.querySelector('.page-current .reader-text')).fontSize)")
-    click('button[aria-label="Larger text"]'); time.sleep(0.3)
-    after = js("return parseFloat(getComputedStyle(document.querySelector('.page-current .reader-text')).fontSize)")
-    check('A+ enlarges the text', after > before, f'{before}px -> {after}px')
-    go('/books/Gen/chapters/1'); time.sleep(1.5)
-    kept = js("return [document.documentElement.getAttribute('data-font-size'), parseFloat(getComputedStyle(document.querySelector('.page-current .reader-text')).fontSize)]")
-    check('text size survives a reload', kept[0] == 'lg' and kept[1] == after, str(kept))
-    click('button[aria-label="Smaller text"]'); time.sleep(0.3)
-    check('A- returns to the default', js("return document.documentElement.getAttribute('data-font-size')") == 'base')
-
     # Dark mode
     click('button[aria-label="Toggle dark mode"]'); time.sleep(0.3)
     check('dark mode toggles', js("return document.documentElement.classList.contains('dark')"))
@@ -195,6 +184,33 @@ try:
     check('swiping right turns back', js('return location.pathname') == '/books/Gen/chapters/2', js('return location.pathname'))
     swipe(600, 560); time.sleep(1.2)
     check('a short drag does not turn the page', js('return location.pathname') == '/books/Gen/chapters/2')
+
+    # Pinch both ways and verify the browser viewport scale stays constant.
+    def pinch(start, end):
+        def dispatch(event, distance=None):
+            points = [] if distance is None else [
+                {'id': i, 'x': 180 + sign * distance / 2, 'y': 300}
+                for i, sign in enumerate((-1, 1))
+            ]
+            cdp('Input.dispatchTouchEvent', {'type': event, 'touchPoints': points})
+        dispatch('touchStart', start)
+        for i in range(1, 6):
+            dispatch('touchMove', start + (end - start) * i / 5)
+        dispatch('touchEnd')
+
+    go('/books/Gen/chapters/1'); time.sleep(1.2)
+    scale = js('return visualViewport.scale')
+    before = js("return parseFloat(getComputedStyle(document.querySelector('.page-current .reader-text')).fontSize)")
+    pinch(100, 128)
+    after = js("return parseFloat(getComputedStyle(document.querySelector('.page-current .reader-text')).fontSize)")
+    check('spreading two fingers enlarges the text', after > before, f'{before}px -> {after}px')
+    go('/books/Gen/chapters/1'); time.sleep(1.5)
+    kept = js("return [document.documentElement.getAttribute('data-font-size'), parseFloat(getComputedStyle(document.querySelector('.page-current .reader-text')).fontSize)]")
+    check('text size survives a reload', kept[0] == 'lg' and kept[1] == after, str(kept))
+    pinch(128, 100)
+    check('pinching inward restores the default text size', js("return document.documentElement.getAttribute('data-font-size')") == 'base')
+
+    check('pinching leaves the viewport scale and chapter unchanged', js('return [visualViewport.scale, location.pathname]') == [scale, '/books/Gen/chapters/1'])
 
     # Print (WebDriver Print Page -> PDF)
     go('/books/Matt/chapters/5'); time.sleep(1.5)

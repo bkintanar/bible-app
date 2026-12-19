@@ -11,7 +11,7 @@
     .dark .strongs-popover { background: #f9fafb; color: #111827; }
     .strong-word[data-strongs] { cursor: pointer; }
 
-    /* Reader text size, set by A-/A+ (html[data-font-size], localStorage) - no server round-trip.
+    /* Reader text size, set by pinching (html[data-font-size], localStorage) - no server round-trip.
        Sizes match the old server-side classes: sm=text-lg, base=text-xl ... 2xl=text-4xl. */
     .reader-text { font-size: 1.25rem; }
     html[data-font-size="sm"] .reader-text { font-size: 1.125rem; }
@@ -23,6 +23,9 @@
         perspective: 1000px;
         transform-style: preserve-3d;
     }
+
+    /* The chapter handles pinching while the browser still handles vertical scrolling. */
+    .chapter-touch-area { touch-action: pan-y; }
 
     .page {
         transform-style: preserve-3d;
