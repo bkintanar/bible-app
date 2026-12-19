@@ -10,7 +10,7 @@ except for the reader's own localStorage in a throwaway browser profile.
 Covers: selector open/pick/Escape/focus return, arrow keys (also blocked while the selector is
 open), A-/A+ and persistence, dark mode, Strong's off by default + toggle + popover, book title and
 colophon, in-chapter search focus and results,
-touch swipes, and printing (WebDriver Print -> PDF page count). Screenshots land in <out>.
+touch swipes, printing (WebDriver Print -> PDF page count), and the PWA (installable, offline page). Screenshots land in <out>.
 """
 import base64, json, subprocess, sys, time, urllib.request
 
@@ -159,6 +159,25 @@ try:
         w = js('return [document.documentElement.scrollWidth, document.documentElement.clientWidth]')
         check(f'no horizontal scroll at 375 px: {path}', w[0] <= w[1], f'{w[0]} > {w[1]}' if w[0] > w[1] else '')
     go('/books/Gen/chapters/1'); time.sleep(1.2); shot('06-gen1-375px')
+
+    # PWA: installable, and the last chapter readable with no network
+    go('/books/Gen/chapters/2'); time.sleep(1.2)
+    wait("window.__sw || (navigator.serviceWorker.ready.then(() => window.__sw = true), false)")
+    wait('!!navigator.serviceWorker.controller')
+    check('the service worker controls the page', js('return !!navigator.serviceWorker.controller'))
+    errors = cdp('Page.getInstallabilityErrors', {}).get('installabilityErrors')
+    # Headless Chrome always runs in an incognito-like profile, which is never installable itself.
+    errors = [e['errorId'] for e in errors if e['errorId'] != 'in-incognito']
+    check('Chrome finds no installability errors', errors == [], str(errors))
+    cdp('Network.enable', {})
+    cdp('Network.emulateNetworkConditions', {'offline': True, 'latency': 0, 'downloadThroughput': -1, 'uploadThroughput': -1})
+    go('/books/Exod/chapters/1'); time.sleep(0.5)
+    page = js("return [document.title, document.body.innerText]")
+    check('offline, the last chapter read is shown', page[0] == 'Bible offline' and 'the heavens and the earth were finished' in page[1], page[0])
+    shot('08-offline')
+    cdp('Network.emulateNetworkConditions', {'offline': False, 'latency': 0, 'downloadThroughput': -1, 'uploadThroughput': -1})
+    go('/books/Exod/chapters/1'); time.sleep(1.0)
+    check('back online, the live page loads', js("return !!document.getElementById('verse-1')"))
 
     call('DELETE', S)
 finally:
