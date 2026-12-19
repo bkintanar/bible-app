@@ -37,7 +37,7 @@
 
                     <!-- Proper drop cap implementation -->
                     <p class="mb-2 text-gray-900 dark:text-gray-100 leading-relaxed reader-text font-serif verse-content" wire:key="v-{{ $chapterNumber }}-{{ $verse['verse_number'] }}" style="font-family: 'Charter', 'Source Serif Pro', 'Crimson Text', 'Libre Baskerville', 'PT Serif', 'Georgia', 'Times New Roman', serif; line-height: 1.7; letter-spacing: 0.01em;">
-                        <span class="text-gray-700 dark:text-gray-300 font-serif" style="float: left; font-size: 4rem; line-height: 3.2rem; margin-right: 0.5rem; margin-top: 0rem; font-weight: bold;">{{ $chapterNumber }}</span><span class="inline" wire:key="v-{{ $chapterNumber }}-{{ $verse['verse_number'] }}" @if($emitIds) id="verse-{{ $verse['verse_number'] }}" @endif>{!! $this->parseEnhancedVerseText($verse) !!}</span>
+                        <span class="text-gray-700 dark:text-gray-300 font-serif oldstyle-nums" style="float: left; font-size: 4rem; line-height: 3.2rem; margin-right: 0.5rem; margin-top: 0rem; font-weight: bold;">{{ $chapterNumber }}</span><span class="inline" wire:key="v-{{ $chapterNumber }}-{{ $verse['verse_number'] }}" @if($emitIds) id="verse-{{ $verse['verse_number'] }}" @endif>{!! $this->parseEnhancedVerseText($verse) !!}</span>
                     </p>
                 @else
                     <!-- Display verse title if it exists for other verses -->
@@ -89,7 +89,7 @@
                     @php $pOpen = true; @endphp
                 @endif
                 @if($verse['verse_number'] === 1)
-                    <span class="text-gray-700 dark:text-gray-300 font-serif" style="float: left; font-size: 4rem; line-height: 3.2rem; margin-right: 0.5rem; margin-top: 0rem; font-weight: bold;">{{ $chapterNumber }}</span><span class="inline" wire:key="v-{{ $chapterNumber }}-{{ $verse['verse_number'] }}" @if($emitIds) id="verse-{{ $verse['verse_number'] }}" @endif>{!! $this->parseEnhancedVerseText($verse) !!}</span>
+                    <span class="text-gray-700 dark:text-gray-300 font-serif oldstyle-nums" style="float: left; font-size: 4rem; line-height: 3.2rem; margin-right: 0.5rem; margin-top: 0rem; font-weight: bold;">{{ $chapterNumber }}</span><span class="inline" wire:key="v-{{ $chapterNumber }}-{{ $verse['verse_number'] }}" @if($emitIds) id="verse-{{ $verse['verse_number'] }}" @endif>{!! $this->parseEnhancedVerseText($verse) !!}</span>
                 @else
                     <span class="inline" wire:key="v-{{ $chapterNumber }}-{{ $verse['verse_number'] }}" @if($emitIds) id="verse-{{ $verse['verse_number'] }}" @endif><span class="verse-number text-xs font-medium text-gray-500 dark:text-gray-400 align-super font-serif">{{ $verse['verse_number'] }}</span>{!! $this->parseEnhancedVerseText($verse) !!}</span>
                 @endif
