@@ -57,6 +57,11 @@ Batch results follow request order and skip duplicates. Verse ranges stay within
 chapter. To span chapters, list a range for each chapter. Invalid input returns HTTP
 422, and a batch containing a missing reference returns HTTP 404.
 
+Book names, OSIS IDs, and common abbreviations such as `Jn`, `Mt`, `Gn`, and `1Jn`
+work in paths and reference lists. Matching is case-insensitive, and responses
+always use canonical OSIS IDs. For example, use `/api/books/Jn/chapters/3` or
+`/api/verses?refs=Jn.3.16,1Jn.4.8`. URL-encode spaces in names such as `1 Jn`.
+
 ## Requirements
 
 PHP 8.4 (`dom`, `xmlreader`, `intl`, `mbstring`, `pdo_sqlite`), the `sqlite3` CLI, Composer,

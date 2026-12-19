@@ -728,7 +728,7 @@ class DatabaseBibleReader
                 $startVerse = isset($matches[3]) ? (int) $matches[3] : null;
                 $endVerse = isset($matches[4]) ? (int) $matches[4] : null;
 
-                $osisId = $this->findBookOsisId($bookName);
+                $osisId = $this->resolveBookName($bookName);
                 if ($osisId) {
                     if ($startVerse && $endVerse) {
                         return [
@@ -1108,24 +1108,25 @@ class DatabaseBibleReader
     /**
      * Find book OSIS ID from various name formats
      */
-    private function findBookOsisId(string $bookName): ?string
+    public function resolveBookName(string $bookName): ?string
     {
-        $bookName = strtolower(trim($bookName));
+        $bookName = strtolower(preg_replace('/\s+/', ' ', trim($bookName)));
 
-        // Try direct database lookup first
-        $book = DB::table('books')
-            ->whereRaw('LOWER(name) = ?', [$bookName])
-            ->orWhereRaw('LOWER(osis_id) = ?', [$bookName])
-            ->first(['osis_id']);
+        $canonical = $this->canonicalBookOsisId($bookName);
+        if ($canonical !== null) {
+            return $canonical;
+        }
 
+        $book = $this->getBooks()->first(fn ($book) => strcasecmp($book['name'], $bookName) === 0
+            || strcasecmp($book['short_name'], $bookName) === 0);
         if ($book) {
-            return $book->osis_id;
+            return $book['osis_id'];
         }
 
         // Fallback to comprehensive mapping
         $bookMappings = [
             // Old Testament
-            'genesis' => 'Gen', 'gen' => 'Gen', 'ge' => 'Gen',
+            'genesis' => 'Gen', 'gen' => 'Gen', 'ge' => 'Gen', 'gn' => 'Gen',
             'exodus' => 'Exod', 'exod' => 'Exod', 'ex' => 'Exod', 'exo' => 'Exod',
             'leviticus' => 'Lev', 'lev' => 'Lev', 'le' => 'Lev',
             'numbers' => 'Num', 'num' => 'Num', 'nu' => 'Num',
@@ -1166,12 +1167,12 @@ class DatabaseBibleReader
             'malachi' => 'Mal', 'mal' => 'Mal', 'ml' => 'Mal',
 
             // New Testament
-            'matthew' => 'Matt', 'matt' => 'Matt', 'mt' => 'Matt',
+            'matthew' => 'Matt', 'matt' => 'Matt', 'mat' => 'Matt', 'mt' => 'Matt',
             'mark' => 'Mark', 'mr' => 'Mark', 'mk' => 'Mark',
             'luke' => 'Luke', 'lk' => 'Luke', 'lu' => 'Luke',
-            'john' => 'John', 'jn' => 'John', 'joh' => 'John',
+            'john' => 'John', 'jn' => 'John', 'joh' => 'John', 'jhn' => 'John',
             'acts' => 'Acts', 'act' => 'Acts', 'ac' => 'Acts',
-            'romans' => 'Rom', 'rom' => 'Rom', 'ro' => 'Rom',
+            'romans' => 'Rom', 'rom' => 'Rom', 'ro' => 'Rom', 'rm' => 'Rom',
             '1 corinthians' => '1Cor', '1corinthians' => '1Cor', '1cor' => '1Cor', '1co' => '1Cor',
             '2 corinthians' => '2Cor', '2corinthians' => '2Cor', '2cor' => '2Cor', '2co' => '2Cor',
             'galatians' => 'Gal', 'gal' => 'Gal', 'ga' => 'Gal',
@@ -1188,13 +1189,16 @@ class DatabaseBibleReader
             'james' => 'Jas', 'jas' => 'Jas', 'ja' => 'Jas', 'jm' => 'Jas',
             '1 peter' => '1Pet', '1peter' => '1Pet', '1pet' => '1Pet', '1pe' => '1Pet',
             '2 peter' => '2Pet', '2peter' => '2Pet', '2pet' => '2Pet', '2pe' => '2Pet',
-            '1 john' => '1John', '1john' => '1John', '1jn' => '1John', '1jo' => '1John',
-            '2 john' => '2John', '2john' => '2John', '2jn' => '2John', '2jo' => '2John',
-            '3 john' => '3John', '3john' => '3John', '3jn' => '3John', '3jo' => '3John',
+            '1 john' => '1John', '1john' => '1John', '1jn' => '1John', '1jo' => '1John', '1jhn' => '1John',
+            '2 john' => '2John', '2john' => '2John', '2jn' => '2John', '2jo' => '2John', '2jhn' => '2John',
+            '3 john' => '3John', '3john' => '3John', '3jn' => '3John', '3jo' => '3John', '3jhn' => '3John',
             'jude' => 'Jude', 'jud' => 'Jude', 'ju' => 'Jude',
             'revelation' => 'Rev', 'rev' => 'Rev', 're' => 'Rev', 'revelations' => 'Rev',
         ];
 
-        return $bookMappings[$bookName] ?? null;
+        $compact = preg_replace('/^([1-3]) /', '$1', $bookName);
+        $alias = $bookMappings[$compact] ?? null;
+
+        return $alias === null ? null : $this->canonicalBookOsisId($alias);
     }
 }

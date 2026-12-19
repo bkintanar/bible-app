@@ -23,7 +23,8 @@ class ChapterController extends Controller
 
     public function show(VerseContentRequest $request, string $bookOsisId, int $chapterNumber): JsonResponse
     {
-        $chapter = $this->chapterContent($bookOsisId, $chapterNumber, $request->includesMarkup());
+        $canonical = $this->bibleService->resolveBookName($bookOsisId);
+        $chapter = $canonical === null ? null : $this->chapterContent($canonical, $chapterNumber, $request->includesMarkup());
 
         return $chapter === null
             ? $this->notFoundResponse('Chapter not found')
@@ -44,16 +45,22 @@ class ChapterController extends Controller
 
         $chapters = [];
         foreach ($references as $reference) {
-            if (! preg_match('/\A([1-3]?[A-Za-z]{2,12})\.([1-9][0-9]{0,2})\z/', trim($reference), $parts)) {
+            if (! preg_match('/\A((?:[1-3] *)?[A-Za-z][A-Za-z ]{1,24})\.([1-9][0-9]{0,2})\z/', trim($reference), $parts)) {
                 return $this->errorResponse('Invalid chapter reference. Use an OSIS chapter reference such as John.3.', 422);
             }
 
-            $key = strtolower($parts[1]).'.'.$parts[2];
+            $canonical = $this->bibleService->resolveBookName($parts[1]);
+            $number = (int) $parts[2];
+            if ($canonical === null) {
+                return $this->notFoundResponse("Chapter {$parts[1]}.{$number} not found.");
+            }
+
+            $key = "{$canonical}.{$number}";
             if (isset($chapters[$key])) {
                 continue;
             }
 
-            $chapter = $this->chapterContent($parts[1], (int) $parts[2], $request->includesMarkup());
+            $chapter = $this->chapterContent($canonical, $number, $request->includesMarkup());
             if ($chapter === null) {
                 return $this->notFoundResponse("Chapter {$parts[1]}.{$parts[2]} not found.");
             }
@@ -74,19 +81,14 @@ class ChapterController extends Controller
 
     private function chapterContent(string $bookOsisId, int $chapterNumber, bool $includeMarkup): ?array
     {
-        $canonical = $this->bibleService->canonicalBookId($bookOsisId);
-        if ($canonical === null) {
-            return null;
-        }
-
-        $reference = "{$canonical}.{$chapterNumber}";
+        $reference = "{$bookOsisId}.{$chapterNumber}";
         $verses = $this->bibleService->getCurrentReader()->getChapterVerseContents($reference, $includeMarkup);
         if ($verses->isEmpty()) {
             return null;
         }
 
         return [
-            'book_osis_id' => $canonical,
+            'book_osis_id' => $bookOsisId,
             'chapter_number' => $chapterNumber,
             'chapter_reference' => $reference,
             'total_verses' => $verses->count(),
@@ -101,7 +103,8 @@ class ChapterController extends Controller
     public function verses(string $bookOsisId, int $chapterNumber): JsonResponse
     {
         try {
-            if (! $this->bibleService->chapterExists($bookOsisId, $chapterNumber)) {
+            $bookOsisId = $this->bibleService->resolveBookName($bookOsisId);
+            if ($bookOsisId === null || ! $this->bibleService->chapterExists($bookOsisId, $chapterNumber)) {
                 return $this->notFoundResponse('Chapter not found');
             }
 
@@ -131,6 +134,11 @@ class ChapterController extends Controller
     public function verse(string $bookOsisId, int $chapterNumber, int $verseNumber): JsonResponse
     {
         try {
+            $bookOsisId = $this->bibleService->resolveBookName($bookOsisId);
+            if ($bookOsisId === null) {
+                return $this->notFoundResponse('Verse not found');
+            }
+
             $verseOsisId = "{$bookOsisId}.{$chapterNumber}.{$verseNumber}";
 
             if ($this->bibleService->hasEnhancedFeatures()) {

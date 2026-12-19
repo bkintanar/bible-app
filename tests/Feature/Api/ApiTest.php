@@ -138,3 +138,34 @@ it('rejects an invalid markup flag', function (string $url) {
     '/api/chapters?refs=John.3&markup[]=1',
     '/api/verses?refs=John.3.16&markup=2',
 ]);
+
+it('accepts shorthand book names in verse batches and returns canonical IDs', function () {
+    $response = $this->getJson('/api/verses?refs=jn.3.16,1%20Jn.4.8,John.3.16&markup=1')
+        ->assertOk()
+        ->assertJsonPath('data.total_verses', 2)
+        ->assertJsonPath('data.verses.0.book_osis_id', 'John');
+
+    expect(array_column($response->json('data.verses'), 'osis_id'))->toBe(['John.3.16', '1John.4.8']);
+});
+
+it('deduplicates chapter aliases and accepts names with spaces', function () {
+    $response = $this->getJson('/api/chapters?refs=1%20John.4,Jn.3,John.3')
+        ->assertOk()
+        ->assertJsonPath('data.total_chapters', 2);
+
+    expect(array_column($response->json('data.chapters'), 'chapter_reference'))->toBe(['1John.4', 'John.3']);
+});
+
+it('accepts shorthand in nested API routes', function (string $uri, string $path, mixed $value) {
+    $this->getJson($uri)->assertOk()->assertJsonPath($path, $value);
+})->with([
+    ['/api/books/Jn', 'data.book.osis_id', 'John'],
+    ['/api/books/Jn/chapters', 'data.0.osis_ref', 'John.3'],
+    ['/api/books/Jn/chapters/3', 'data.chapter_reference', 'John.3'],
+    ['/api/books/Jn/chapters/3/verses', 'data.chapter_reference', 'John.3'],
+    ['/api/books/Jn/chapters/3/verses/16', 'data.verse.osis_id', 'John.3.16'],
+]);
+
+it('does not guess an unknown shorthand book name', function () {
+    $this->getJson('/api/verses?refs=Jxx.3.16')->assertNotFound()->assertJson(['success' => false]);
+});

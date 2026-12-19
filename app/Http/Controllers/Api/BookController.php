@@ -42,7 +42,8 @@ class BookController extends Controller
     public function show(string $bookOsisId): JsonResponse
     {
         try {
-            if (! $this->bibleService->bookExists($bookOsisId)) {
+            $bookOsisId = $this->bibleService->resolveBookName($bookOsisId);
+            if ($bookOsisId === null) {
                 return $this->notFoundResponse('Book not found');
             }
 
@@ -70,7 +71,8 @@ class BookController extends Controller
     public function chapters(string $bookOsisId): JsonResponse
     {
         try {
-            if (! $this->bibleService->bookExists($bookOsisId)) {
+            $bookOsisId = $this->bibleService->resolveBookName($bookOsisId);
+            if ($bookOsisId === null) {
                 return $this->notFoundResponse('Book not found');
             }
 

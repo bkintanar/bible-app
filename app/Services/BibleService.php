@@ -94,6 +94,11 @@ class BibleService
         return $books->contains('osis_id', $bookOsisId);
     }
 
+    public function resolveBookName(string $bookName): ?string
+    {
+        return $this->getCurrentReader()->resolveBookName($bookName);
+    }
+
     /**
      * Check if a chapter exists for a given book
      */

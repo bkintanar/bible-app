@@ -24,7 +24,7 @@ class VerseController extends Controller
         $requested = [];
         $total = 0;
         foreach (explode(',', $refs) as $ref) {
-            if (! preg_match('/\A([1-3]?[A-Za-z]{2,12})\.([1-9][0-9]{0,2})\.([1-9][0-9]{0,2})(?:-([1-9][0-9]{0,2}))?\z/', trim($ref), $parts)) {
+            if (! preg_match('/\A((?:[1-3] *)?[A-Za-z][A-Za-z ]{1,24})\.([1-9][0-9]{0,2})\.([1-9][0-9]{0,2})(?:-([1-9][0-9]{0,2}))?\z/', trim($ref), $parts)) {
                 return $this->errorResponse('Invalid verse reference. Use an OSIS reference such as John.3.16 or John.3.16-18.', 422);
             }
 
@@ -40,7 +40,7 @@ class VerseController extends Controller
                 return $this->errorResponse('Request at most '.self::MAX_VERSES.' verses at a time.', 422);
             }
 
-            $book = $bible->canonicalBookId($parts[1]);
+            $book = $bible->resolveBookName($parts[1]);
             if ($book === null) {
                 return $this->notFoundResponse("Book {$parts[1]} not found.");
             }
