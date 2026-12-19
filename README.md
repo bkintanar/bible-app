@@ -45,6 +45,14 @@ The plain-text chapter endpoint returns `data.translation`, `data.book_osis_id`,
 Each chapter verse has `osis_id`, `verse_number`, and `text`. The chapter batch returns
 `data.translation`, `data.total_chapters`, and the same chapter records in `data.chapters`.
 
+Add `markup=1` or `markup=true` to `/api/verses`, `/api/chapters`, or
+`/api/books/{bookOsisId}/chapters/{chapterNumber}` to include a `markup` field on each
+verse alongside the plain `text` field. For example, request
+`/api/verses?refs=John.3.16-18&markup=1` or `/api/books/John/chapters/3?markup=1`.
+The field contains an HTML fragment. It preserves formatting such as supplied words
+in `<em>` and Christ’s words in `<span class="text-red-600 …">`. Clients can style
+those classes in their own reader. Omit the parameter or use `markup=0` for plain text.
+
 Batch results follow request order and skip duplicates. Verse ranges stay within a
 chapter. To span chapters, list a range for each chapter. Invalid input returns HTTP
 422, and a batch containing a missing reference returns HTTP 404.

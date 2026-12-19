@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\VerseContentRequest;
 use App\Http\Traits\ApiResponseTrait;
 use App\Services\BibleService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class ChapterController extends Controller
 {
@@ -21,16 +21,16 @@ class ChapterController extends Controller
         $this->bibleService = $bibleService;
     }
 
-    public function show(string $bookOsisId, int $chapterNumber): JsonResponse
+    public function show(VerseContentRequest $request, string $bookOsisId, int $chapterNumber): JsonResponse
     {
-        $chapter = $this->plainChapter($bookOsisId, $chapterNumber);
+        $chapter = $this->chapterContent($bookOsisId, $chapterNumber, $request->includesMarkup());
 
         return $chapter === null
             ? $this->notFoundResponse('Chapter not found')
             : $this->successResponse(['translation' => $this->translation()] + $chapter);
     }
 
-    public function index(Request $request): JsonResponse
+    public function index(VerseContentRequest $request): JsonResponse
     {
         $refs = $request->query('refs');
         if (! is_string($refs) || trim($refs) === '' || strlen($refs) > 128) {
@@ -53,7 +53,7 @@ class ChapterController extends Controller
                 continue;
             }
 
-            $chapter = $this->plainChapter($parts[1], (int) $parts[2]);
+            $chapter = $this->chapterContent($parts[1], (int) $parts[2], $request->includesMarkup());
             if ($chapter === null) {
                 return $this->notFoundResponse("Chapter {$parts[1]}.{$parts[2]} not found.");
             }
@@ -72,7 +72,7 @@ class ChapterController extends Controller
         return strtoupper($this->bibleService->getCurrentTranslationKey());
     }
 
-    private function plainChapter(string $bookOsisId, int $chapterNumber): ?array
+    private function chapterContent(string $bookOsisId, int $chapterNumber, bool $includeMarkup): ?array
     {
         $canonical = $this->bibleService->canonicalBookId($bookOsisId);
         if ($canonical === null) {
@@ -80,7 +80,7 @@ class ChapterController extends Controller
         }
 
         $reference = "{$canonical}.{$chapterNumber}";
-        $verses = $this->bibleService->getCurrentReader()->getPlainChapterVerses($reference);
+        $verses = $this->bibleService->getCurrentReader()->getChapterVerseContents($reference, $includeMarkup);
         if ($verses->isEmpty()) {
             return null;
         }

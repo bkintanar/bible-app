@@ -108,3 +108,33 @@ it('advertises chapter and verse endpoints in its capabilities', function () {
         ->assertJsonPath('data.endpoints.chapter', '/api/books/{bookOsisId}/chapters/{chapterNumber}')
         ->assertJsonPath('data.endpoints.verse_batch', '/api/verses?refs={refs}');
 });
+
+it('adds verse HTML markup without changing the plain text', function () {
+    $with = $this->getJson('/api/verses?refs=John.3.16,Gen.1.2&markup=1')->assertOk()->json('data.verses');
+    $without = $this->getJson('/api/verses?refs=John.3.16,Gen.1.2&markup=0')->assertOk()->json('data.verses');
+
+    expect($with[0]['markup'])->toContain('<span class="text-red-600')
+        ->and($with[1]['markup'])->toContain('<em')
+        ->and(array_column($with, 'text'))->toBe(array_column($without, 'text'))
+        ->and($without[0])->not->toHaveKey('markup');
+});
+
+it('includes markup in single and grouped chapter responses when requested', function () {
+    $chapter = $this->getJson('/api/books/John/chapters/3?markup=true')->assertOk()->json('data.verses');
+    $batch = $this->getJson('/api/chapters?refs=John.3,1John.4&markup=1')->assertOk()->json('data.chapters');
+
+    expect($chapter[15]['markup'])->toContain('<span class="text-red-600')
+        ->and($batch[0]['verses'])->toBe($chapter);
+
+    $plain = $this->getJson('/api/books/John/chapters/3')->assertOk()->json('data.verses.15');
+    expect($plain)->not->toHaveKey('markup')
+        ->and($plain['text'])->toBe($chapter[15]['text']);
+});
+
+it('rejects an invalid markup flag', function (string $url) {
+    $this->getJson($url)->assertUnprocessable()->assertJsonValidationErrors('markup');
+})->with([
+    '/api/books/John/chapters/3?markup=html',
+    '/api/chapters?refs=John.3&markup[]=1',
+    '/api/verses?refs=John.3.16&markup=2',
+]);

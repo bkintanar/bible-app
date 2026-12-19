@@ -498,22 +498,33 @@ class DatabaseBibleReader
     }
 
     /** @param list<string> $verseOsisIds Canonical OSIS verse IDs. */
-    public function getPlainVerseTexts(array $verseOsisIds): Collection
+    public function getVerseContents(array $verseOsisIds, bool $includeMarkup): Collection
     {
         return Verse::query()
             ->whereIn('chapter_id', $this->versionChapterIds())
             ->whereIn('osis_id', $verseOsisIds)
-            ->pluck('text', 'osis_id');
+            ->get($this->verseContentColumns($includeMarkup))
+            ->keyBy('osis_id');
     }
 
-    public function getPlainChapterVerses(string $chapterOsisRef): Collection
+    public function getChapterVerseContents(string $chapterOsisRef, bool $includeMarkup): Collection
     {
         $chapterId = $this->resolveChapterId($chapterOsisRef);
 
         return $chapterId === null ? collect() : Verse::query()
             ->where('chapter_id', $chapterId)
             ->orderBy('verse_number')
-            ->get(['osis_id', 'verse_number', 'text']);
+            ->get($this->verseContentColumns($includeMarkup));
+    }
+
+    private function verseContentColumns(bool $includeMarkup): array
+    {
+        $columns = ['osis_id', 'verse_number', 'text'];
+        if ($includeMarkup) {
+            $columns[] = 'formatted_text as markup';
+        }
+
+        return $columns;
     }
 
     /**

@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\VerseContentRequest;
 use App\Http\Traits\ApiResponseTrait;
 use App\Services\BibleService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class VerseController extends Controller
 {
@@ -14,7 +14,7 @@ class VerseController extends Controller
 
     private const MAX_VERSES = 100;
 
-    public function __invoke(Request $request, BibleService $bible): JsonResponse
+    public function __invoke(VerseContentRequest $request, BibleService $bible): JsonResponse
     {
         $refs = $request->query('refs');
         if (! is_string($refs) || trim($refs) === '' || strlen($refs) > 2048) {
@@ -56,12 +56,12 @@ class VerseController extends Controller
             }
         }
 
-        $texts = $bible->getCurrentReader()->getPlainVerseTexts(array_keys($requested));
+        $contents = $bible->getCurrentReader()->getVerseContents(array_keys($requested), $request->includesMarkup());
         foreach ($requested as $osis => $verse) {
-            if (! $texts->has($osis)) {
+            if (! $contents->has($osis)) {
                 return $this->notFoundResponse("Verse {$osis} not found.");
             }
-            $requested[$osis] = $verse + ['text' => $texts[$osis]];
+            $requested[$osis] = $verse + $contents[$osis]->toArray();
         }
 
         return $this->successResponse([
