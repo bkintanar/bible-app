@@ -129,11 +129,7 @@ export function initVerseActions() {
             } else {
                 localStorage.removeItem(storageKey);
             }
-            if (colour) {
-                announce('Highlight saved on this device.');
-            } else {
-                announce('Highlight removed.', false);
-            }
+            announce(colour ? 'Highlight saved on this device.' : 'Highlight removed.', false);
         } catch {
             announce('Highlight changes could not be saved on this device.');
         }

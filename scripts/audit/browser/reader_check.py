@@ -224,6 +224,9 @@ try:
     check('the floating toolbar does not resize the reader', js(
         "return document.getElementById('main').getBoundingClientRect().height") == reading_height)
     click('[aria-label="Highlight pink"]')
+    check('saving a highlight leaves no visible confirmation', js(
+        "return document.querySelector('[data-verse-status]').textContent === 'Highlight saved on this device.'"
+        " && document.querySelector('[data-verse-feedback]').textContent === '';"))
     go('/books/Gen/chapters/3')
     check('highlights survive a reload', wait("document.querySelectorAll('.page-current [data-verse-colour=pink]').length === 2"))
     click('#verse-1')
