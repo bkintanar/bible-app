@@ -506,6 +506,16 @@ class DatabaseBibleReader
             ->pluck('text', 'osis_id');
     }
 
+    public function getPlainChapterVerses(string $chapterOsisRef): Collection
+    {
+        $chapterId = $this->resolveChapterId($chapterOsisRef);
+
+        return $chapterId === null ? collect() : Verse::query()
+            ->where('chapter_id', $chapterId)
+            ->orderBy('verse_number')
+            ->get(['osis_id', 'verse_number', 'text']);
+    }
+
     /**
      * Get the text content of a specific verse
      */

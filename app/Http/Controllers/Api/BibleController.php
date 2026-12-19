@@ -26,6 +26,18 @@ class BibleController extends Controller
     {
         try {
             $capabilities = $this->bibleService->getCapabilities();
+            $capabilities['translation'] = strtoupper($this->bibleService->getCurrentTranslationKey());
+            $capabilities['endpoints'] = [
+                'books' => '/api/books',
+                'book' => '/api/books/{bookOsisId}',
+                'book_chapters' => '/api/books/{bookOsisId}/chapters',
+                'chapter' => '/api/books/{bookOsisId}/chapters/{chapterNumber}',
+                'chapter_batch' => '/api/chapters?refs={refs}',
+                'chapter_formatted_verses' => '/api/books/{bookOsisId}/chapters/{chapterNumber}/verses',
+                'verse' => '/api/books/{bookOsisId}/chapters/{chapterNumber}/verses/{verseNumber}',
+                'verse_batch' => '/api/verses?refs={refs}',
+                'search' => '/api/search?q={query}',
+            ];
 
             return $this->successResponse($capabilities, 'Capabilities retrieved successfully');
         } catch (\Throwable $e) {

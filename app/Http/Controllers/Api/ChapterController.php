@@ -6,16 +6,92 @@ use App\Http\Controllers\Controller;
 use App\Http\Traits\ApiResponseTrait;
 use App\Services\BibleService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ChapterController extends Controller
 {
     use ApiResponseTrait;
+
+    private const MAX_CHAPTERS = 5;
 
     private BibleService $bibleService;
 
     public function __construct(BibleService $bibleService)
     {
         $this->bibleService = $bibleService;
+    }
+
+    public function show(string $bookOsisId, int $chapterNumber): JsonResponse
+    {
+        $chapter = $this->plainChapter($bookOsisId, $chapterNumber);
+
+        return $chapter === null
+            ? $this->notFoundResponse('Chapter not found')
+            : $this->successResponse(['translation' => $this->translation()] + $chapter);
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $refs = $request->query('refs');
+        if (! is_string($refs) || trim($refs) === '' || strlen($refs) > 128) {
+            return $this->errorResponse('Provide refs as a comma-separated list of OSIS chapter references, such as John.3,John.4.', 422);
+        }
+
+        $references = explode(',', $refs);
+        if (count($references) > self::MAX_CHAPTERS) {
+            return $this->errorResponse('Request at most '.self::MAX_CHAPTERS.' chapters at a time.', 422);
+        }
+
+        $chapters = [];
+        foreach ($references as $reference) {
+            if (! preg_match('/\A([1-3]?[A-Za-z]{2,12})\.([1-9][0-9]{0,2})\z/', trim($reference), $parts)) {
+                return $this->errorResponse('Invalid chapter reference. Use an OSIS chapter reference such as John.3.', 422);
+            }
+
+            $key = strtolower($parts[1]).'.'.$parts[2];
+            if (isset($chapters[$key])) {
+                continue;
+            }
+
+            $chapter = $this->plainChapter($parts[1], (int) $parts[2]);
+            if ($chapter === null) {
+                return $this->notFoundResponse("Chapter {$parts[1]}.{$parts[2]} not found.");
+            }
+            $chapters[$key] = $chapter;
+        }
+
+        return $this->successResponse([
+            'translation' => $this->translation(),
+            'total_chapters' => count($chapters),
+            'chapters' => array_values($chapters),
+        ]);
+    }
+
+    private function translation(): string
+    {
+        return strtoupper($this->bibleService->getCurrentTranslationKey());
+    }
+
+    private function plainChapter(string $bookOsisId, int $chapterNumber): ?array
+    {
+        $canonical = $this->bibleService->canonicalBookId($bookOsisId);
+        if ($canonical === null) {
+            return null;
+        }
+
+        $reference = "{$canonical}.{$chapterNumber}";
+        $verses = $this->bibleService->getCurrentReader()->getPlainChapterVerses($reference);
+        if ($verses->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'book_osis_id' => $canonical,
+            'chapter_number' => $chapterNumber,
+            'chapter_reference' => $reference,
+            'total_verses' => $verses->count(),
+            'verses' => $verses->toArray(),
+        ];
     }
 
     /**

@@ -21,20 +21,33 @@ assets/kjv.osis.xml  ──osis:import──▶  database/bible_app.sqlite  ─�
   to `storage/logs/audit-*.log`, and queues a re-projection of that chapter. A nightly unit
   commits editor changes to git (`deploy/systemd/bible-osis-commit.*`).
 
-## Public verse API
+## Public Bible API
 
-Use `GET /api/verses?refs=John.3.16` for a single verse or
-`GET /api/verses?refs=John.3.16-18,1John.4.8` for several. Use OSIS book IDs from
-`GET /api/books`. Ranges stay within a chapter. To span chapters, list a range for each chapter.
+All endpoints use GET and return JSON. No API key is required, and browser requests
+from other origins are supported. The public API is rate limited.
 
-No API key is required, and browser requests from other origins are supported.
-The existing public API rate limit applies. A request can specify up to 100 verses.
-Results follow the order of the request and include each verse once.
+| Endpoint example | Returns |
+|---|---|
+| `/api/capabilities` | Active translation and endpoint templates |
+| `/api/books` | Books and their OSIS IDs |
+| `/api/books/John` | Book metadata and chapter list |
+| `/api/books/John/chapters` | Chapter numbers and verse counts |
+| `/api/books/John/chapters/3` | A whole chapter as ordered plain-text verses |
+| `/api/chapters?refs=John.3,John.4` | Up to five whole chapters in a single request |
+| `/api/books/John/chapters/3/verses` | The chapter with formatted verse text, titles and source markup |
+| `/api/books/John/chapters/3/verses/16` | A verse with available Strong’s and other metadata |
+| `/api/verses?refs=John.3.16-18,1John.4.8` | Up to 100 individual verses or verse ranges |
+| `/api/search?q=God%20is%20love` | Text search results |
 
-The JSON response contains `data.translation`, `data.total_verses`, and `data.verses`.
-Each verse has `osis_id`, `book_osis_id`, `chapter_number`, `verse_number`, and plain `text`.
-An invalid request returns HTTP 422. If any requested book, chapter, or verse is missing,
-the entire request returns HTTP 404.
+Successful responses use a `data` object or list inside the standard response envelope.
+The plain-text chapter endpoint returns `data.translation`, `data.book_osis_id`,
+`data.chapter_number`, `data.chapter_reference`, `data.total_verses`, and `data.verses`.
+Each chapter verse has `osis_id`, `verse_number`, and `text`. The chapter batch returns
+`data.translation`, `data.total_chapters`, and the same chapter records in `data.chapters`.
+
+Batch results follow request order and skip duplicates. Verse ranges stay within a
+chapter. To span chapters, list a range for each chapter. Invalid input returns HTTP
+422, and a batch containing a missing reference returns HTTP 404.
 
 ## Requirements
 

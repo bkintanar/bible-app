@@ -67,3 +67,44 @@ it('rejects missing, malformed, reversed, and oversized verse requests', functio
 it('rejects a batch when any requested verse is absent', function () {
     $this->getJson('/api/verses?refs=John.3.16,John.3.999')->assertNotFound()->assertJson(['success' => false]);
 });
+
+it('returns a whole chapter as ordered plain-text verses', function () {
+    $response = $this->getJson('/api/books/john/chapters/3', ['Origin' => 'https://reader.example'])
+        ->assertOk()
+        ->assertHeader('Access-Control-Allow-Origin', '*')
+        ->assertJsonPath('data.translation', 'KJV')
+        ->assertJsonPath('data.chapter_reference', 'John.3')
+        ->assertJsonPath('data.total_verses', 36);
+
+    $verses = $response->json('data.verses');
+    expect(array_column($verses, 'verse_number'))->toBe(range(1, 36))
+        ->and($verses[15])->toHaveKeys(['osis_id', 'verse_number', 'text'])
+        ->not->toHaveKey('original_xml')
+        ->and($verses[15]['text'])->toContain('For God so loved the world');
+});
+
+it('returns requested chapters in order and deduplicates case variants', function () {
+    $response = $this->getJson('/api/chapters?refs=1john.4,John.3,1John.4')
+        ->assertOk()
+        ->assertJsonPath('data.translation', 'KJV')
+        ->assertJsonPath('data.total_chapters', 2)
+        ->assertJsonPath('data.chapters.0.total_verses', 21);
+
+    expect(array_column($response->json('data.chapters'), 'chapter_reference'))->toBe(['1John.4', 'John.3']);
+});
+
+it('rejects invalid or oversized chapter batches', function (string $query) {
+    $this->getJson('/api/chapters'.$query)->assertUnprocessable()->assertJson(['success' => false]);
+})->with(['', '?refs[]=John.3', '?refs=John.3.16', '?refs=John.0', '?refs=John.1,John.2,John.3,John.4,John.5,John.6']);
+
+it('returns a JSON 404 for missing chapters', function (string $uri) {
+    $this->getJson($uri)->assertNotFound()->assertJson(['success' => false]);
+})->with(['/api/books/John/chapters/999', '/api/chapters?refs=John.3,John.999']);
+
+it('advertises chapter and verse endpoints in its capabilities', function () {
+    $this->getJson('/api/capabilities')
+        ->assertOk()
+        ->assertJsonPath('data.translation', 'KJV')
+        ->assertJsonPath('data.endpoints.chapter', '/api/books/{bookOsisId}/chapters/{chapterNumber}')
+        ->assertJsonPath('data.endpoints.verse_batch', '/api/verses?refs={refs}');
+});
