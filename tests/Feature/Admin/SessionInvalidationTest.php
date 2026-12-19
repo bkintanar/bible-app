@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Queue;
 
 /*
  * A session opened before a password change must not keep writing the source of truth - including
- * through Livewire's /livewire/update endpoint, which only re-applies "persistent" middleware.
+ * through the Livewire update endpoint, which only re-applies "persistent" middleware.
  */
 
 beforeEach(function () {
@@ -26,7 +26,7 @@ afterEach(function () {
 });
 
 /**
- * Drive the editor over HTTP the way the browser does: render the page, then one /livewire/update
+ * Drive the editor over HTTP the way the browser does: render the page, then one Livewire update
  * round-trip per wire:model.live change (each carrying the previous response's snapshot), then
  * the saveTitle call. Returns the first non-200 response, or the final one.
  */
@@ -47,7 +47,7 @@ function saveTitleOverHttp(User $user, string $sessionPasswordHash): \Illuminate
     foreach ($steps as [$updates, $calls]) {
         $response = test()->actingAs($user)
             ->withSession(['password_hash_web' => $sessionPasswordHash])
-            ->postJson('/livewire/update', ['components' => [['snapshot' => $snapshot, 'updates' => $updates, 'calls' => $calls]]], ['X-Livewire' => '1']);
+            ->postJson(route('livewire.update', absolute: false), ['components' => [['snapshot' => $snapshot, 'updates' => $updates, 'calls' => $calls]]], ['X-Livewire' => '1']);
 
         if ($response->status() !== 200) {
             return $response;
@@ -58,7 +58,7 @@ function saveTitleOverHttp(User $user, string $sessionPasswordHash): \Illuminate
     return $response;
 }
 
-it('saves through /livewire/update for a current session', function () {
+it('saves through the Livewire update endpoint for a current session', function () {
     $current = Auth::guard('web')->hashPasswordForCookie($this->user->getAuthPassword());
 
     saveTitleOverHttp($this->user, $current)->assertOk();
@@ -66,7 +66,7 @@ it('saves through /livewire/update for a current session', function () {
     expect(file_get_contents($this->dir.'/kjv.osis.xml'))->toContain('>Replayed</title>');
 });
 
-it('rejects a /livewire/update save from a session opened before the password changed', function () {
+it('rejects a Livewire save from a session opened before the password changed', function () {
     $old = Auth::guard('web')->hashPasswordForCookie($this->user->getAuthPassword());
 
     $this->user->forceFill(['password' => 'a-brand-new-password'])->save();

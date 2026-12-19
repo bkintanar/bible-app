@@ -60,13 +60,14 @@ it('throttles the in-chapter search like the search API', function () {
 });
 
 it('throttles the Livewire update endpoint per address', function () {
-    $route = collect(Route::getRoutes())->first(fn ($r) => $r->uri() === 'livewire/update');
+    $route = Route::getRoutes()->getByName('livewire.update');
 
     expect($route)->not->toBeNull()
+        ->and($route->uri())->toMatch('/^livewire-[^\/]+\/update$/')
         ->and($route->gatherMiddleware())->toContain('throttle:livewire');
 
     $statuses = collect(range(1, 121))->map(fn () => $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.20'])
-        ->postJson('/livewire/update', ['components' => []])->status());
+        ->postJson(route('livewire.update', absolute: false), ['components' => []], ['X-Livewire' => '1'])->status());
 
     expect($statuses->take(120)->contains(429))->toBeFalse()
         ->and($statuses->last())->toBe(429);

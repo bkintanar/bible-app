@@ -1,6 +1,6 @@
 # Bible
 
-A King James Bible reader at **https://bible.b8.co.nz** — Laravel 12, Livewire 3, SQLite (FTS5),
+A King James Bible reader at **https://bible.b8.co.nz** — Laravel 13, Livewire 4, SQLite (FTS5),
 Tailwind 4 — with a small editor for section headings.
 
 ## Architecture
@@ -64,7 +64,7 @@ always use canonical OSIS IDs. For example, use `/api/books/Jn/chapters/3` or
 
 ## Requirements
 
-PHP 8.4 (`dom`, `xmlreader`, `intl`, `mbstring`, `pdo_sqlite`), the `sqlite3` CLI, Composer,
+PHP 8.4.1 or later (`dom`, `xmlreader`, `intl`, `mbstring`, `pdo_sqlite`), the `sqlite3` CLI, Composer,
 Node 22.
 
 ## Local setup

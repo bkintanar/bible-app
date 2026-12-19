@@ -63,7 +63,7 @@ class AppServiceProvider extends ServiceProvider
         // the web middleware alone left unthrottled. 120/min/IP is far above what reading needs.
         RateLimiter::for('livewire', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
 
-        Livewire::setUpdateRoute(fn ($handle) => Route::post('/livewire/update', $handle)
+        Livewire::setUpdateRoute(fn ($handle, $path) => Route::post($path, $handle)
             ->middleware(['web', 'throttle:livewire']));
 
         // Livewire re-applies only "persistent" middleware from the page's route to its update

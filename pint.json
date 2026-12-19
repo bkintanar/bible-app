@@ -2,5 +2,8 @@
     "preset": "laravel",
     "exclude": [
         "scripts/audit/perf/views"
-    ]
+    ],
+    "rules": {
+        "fully_qualified_strict_types": false
+    }
 }

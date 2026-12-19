@@ -148,6 +148,8 @@ try:
     shot('04-strongs-popover')
     keys(''); time.sleep(0.2)
     check('Escape hides the popover', js("return document.getElementById('strongs-popover').hidden"))
+    click('button[aria-label^="Strong"]')
+    wait("!document.querySelector('.page-current .strong-word')")
 
     # In-chapter search box
     header_height = "return document.querySelector('button[aria-label=\"Search\"]').closest('nav').getBoundingClientRect().height"
