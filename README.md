@@ -21,6 +21,21 @@ assets/kjv.osis.xml  ──osis:import──▶  database/bible_app.sqlite  ─�
   to `storage/logs/audit-*.log`, and queues a re-projection of that chapter. A nightly unit
   commits editor changes to git (`deploy/systemd/bible-osis-commit.*`).
 
+## Public verse API
+
+Use `GET /api/verses?refs=John.3.16` for a single verse or
+`GET /api/verses?refs=John.3.16-18,1John.4.8` for several. Use OSIS book IDs from
+`GET /api/books`. Ranges stay within a chapter. To span chapters, list a range for each chapter.
+
+No API key is required, and browser requests from other origins are supported.
+The existing public API rate limit applies. A request can specify up to 100 verses.
+Results follow the order of the request and include each verse once.
+
+The JSON response contains `data.translation`, `data.total_verses`, and `data.verses`.
+Each verse has `osis_id`, `book_osis_id`, `chapter_number`, `verse_number`, and plain `text`.
+An invalid request returns HTTP 422. If any requested book, chapter, or verse is missing,
+the entire request returns HTTP 404.
+
 ## Requirements
 
 PHP 8.4 (`dom`, `xmlreader`, `intl`, `mbstring`, `pdo_sqlite`), the `sqlite3` CLI, Composer,

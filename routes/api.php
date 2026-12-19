@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\BibleController;
 use App\Http\Controllers\Api\BookController;
 use App\Http\Controllers\Api\ChapterController;
 use App\Http\Controllers\Api\SearchController;
+use App\Http\Controllers\Api\VerseController;
 use Illuminate\Support\Facades\Route;
 
 // =======================================
@@ -15,6 +16,7 @@ Route::get('/search', [SearchController::class, 'search'])->middleware('throttle
 
 // General Bible endpoints
 Route::get('/capabilities', [BibleController::class, 'capabilities'])->name('api.capabilities');
+Route::get('/verses', VerseController::class)->name('api.verses.index');
 
 // Books API
 Route::get('/books', [BookController::class, 'index'])->name('api.books.index');

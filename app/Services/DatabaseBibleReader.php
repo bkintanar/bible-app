@@ -497,6 +497,15 @@ class DatabaseBibleReader
         return $paragraphs;
     }
 
+    /** @param list<string> $verseOsisIds Canonical OSIS verse IDs. */
+    public function getPlainVerseTexts(array $verseOsisIds): Collection
+    {
+        return Verse::query()
+            ->whereIn('chapter_id', $this->versionChapterIds())
+            ->whereIn('osis_id', $verseOsisIds)
+            ->pluck('text', 'osis_id');
+    }
+
     /**
      * Get the text content of a specific verse
      */
