@@ -168,6 +168,7 @@ export function initVerseActions() {
         if (!chosen.length) return;
         if (button.dataset.highlight || action === 'remove') {
             updateHighlights(chosen, button.dataset.highlight);
+            if (action === 'remove') toolbar.querySelector('[data-verse-action="clear"]').focus({ preventScroll: true });
         } else {
             exportVerses(chosen, action);
         }

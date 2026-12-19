@@ -1,5 +1,5 @@
 {{-- UI-only state lives in Alpine (no server round-trip): the book/chapter selector. --}}
-<div class="h-screen h-dvh bg-gray-50 dark:bg-gray-900 flex flex-col"
+<div class="h-screen supports-[height:100dvh]:h-dvh bg-gray-50 dark:bg-gray-900 flex flex-col"
      x-data="{ selector: false, mode: 'books', book: null }"
      @keydown.escape.window="selector = false">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:text-blue-700 focus:px-4 focus:py-2 focus:rounded-lg focus:shadow">Skip to the text</a>

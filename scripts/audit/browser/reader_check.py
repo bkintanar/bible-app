@@ -215,6 +215,7 @@ try:
     check('pinching leaves the viewport scale and chapter unchanged', js('return [visualViewport.scale, location.pathname]') == [scale, '/books/Gen/chapters/1'])
 
     # Verse actions: selection stays in chapter order and highlights survive a reload.
+    cdp('Emulation.setDeviceMetricsOverride', {'width': 320, 'height': 640, 'deviceScaleFactor': 1, 'mobile': True})
     go('/books/Gen/chapters/3')
     wait("document.getElementById('verse-1')?.getAttribute('role') === 'button'")
     click('#verse-2'); click('#verse-1')
@@ -223,6 +224,11 @@ try:
     go('/books/Gen/chapters/3')
     check('highlights survive a reload', wait("document.querySelectorAll('.page-current [data-verse-colour=pink]').length === 2"))
     click('#verse-1')
+    check('highlight removal is visible on a narrow phone', js(
+        "const b = document.querySelector('[data-verse-action=remove]'), r = b.getBoundingClientRect();"
+        " const bar = document.querySelector('[data-verse-toolbar]').getBoundingClientRect();"
+        " return innerWidth === 320 && r.height >= 44 && r.left >= 0 && r.right <= visualViewport.width"
+        " && r.top >= 0 && r.bottom <= visualViewport.height && bar.bottom <= visualViewport.height;"))
     click('[data-verse-action=remove]')
     check('removing a highlight affects only the selected verse', js(
         "return !document.getElementById('verse-1').dataset.verseColour && document.getElementById('verse-2').dataset.verseColour === 'pink'"))
@@ -230,6 +236,7 @@ try:
         "const done = arguments[0]; document.fonts.ready.then(() => done("
         "[...document.fonts].some(font => font.family.includes('Chapter Numerals') && font.status === 'loaded')"
         " && getComputedStyle(document.querySelector('.page-current .chapter-number')).fontVariantNumeric === 'oldstyle-nums'));"))
+    cdp('Emulation.clearDeviceMetricsOverride', {})
 
     # Print (WebDriver Print Page -> PDF)
     go('/books/Matt/chapters/5'); time.sleep(1.5)
