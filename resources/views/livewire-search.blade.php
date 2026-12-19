@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Search the Bible</title>
     @include('partials.dark-mode-head')
+    @include('partials.pwa')
     {{-- Livewire 3 bundles Alpine; loading resources/js/app.js here started a SECOND
          Alpine instance on the same document, and shipped an unused axios global. --}}
     @vite(['resources/css/app.css'])

@@ -12,6 +12,7 @@
     <meta property="og:description" content="{{ $meta['description'] }}">
     <meta property="og:url" content="{{ $meta['url'] }}">
     @include('partials.dark-mode-head')
+    @include('partials.pwa')
 
     {{-- Only the web font the reader actually falls back to (Charter is a system font; the stack
          continues with Source Serif Pro). Three more families were downloaded and never used. --}}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bible offline</title>
+    <style>
+        :root { color-scheme: light dark }
+        body { max-width: 36em; margin: auto; padding: 1em; font: 1.2rem/1.65 Georgia, serif }
+        header { font: 1rem/1.5 system-ui; border-bottom: 1px solid; padding-bottom: 1em }
+        button { font: inherit; padding: .3em .8em; cursor: pointer }
+        h1 { font-size: 1.4em }
+        article { white-space: pre-line }
+    </style>
+</head>
+<body>
+    <header>
+        <p>You're offline. Reconnect to open the requested page.</p>
+        <button onclick="location.reload()">Try again</button>
+    </header>
+    <main>
+        <h1>Last chapter read</h1>
+        <article>No chapter is saved on this device yet.</article>
+    </main>
+    <script>
+        try {
+            const chapter = JSON.parse(localStorage.getItem('offlineChapter'));
+            if (chapter?.text) {
+                document.querySelector('h1').textContent = 'Last read · ' + chapter.title;
+                document.querySelector('article').textContent = chapter.text;
+            }
+        } catch {
+            // Keep the empty state if storage is unavailable.
+        }
+    </script>
+</body>
+</html>
