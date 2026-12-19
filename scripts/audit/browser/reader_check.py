@@ -240,6 +240,9 @@ try:
     click('[data-verse-action=remove]')
     check('removing a highlight affects only the selected verse', js(
         "return !document.getElementById('verse-1').dataset.verseColour && document.getElementById('verse-2').dataset.verseColour === 'pink'"))
+    check('removal is announced without a visible confirmation', js(
+        "return document.querySelector('[data-verse-status]').textContent === 'Highlight removed.'"
+        " && document.querySelector('[data-verse-feedback]').textContent === '';"))
     check('the old-style numeral font loads', jsa(
         "const done = arguments[0]; document.fonts.ready.then(() => done("
         "[...document.fonts].some(font => font.family.includes('Chapter Numerals') && font.status === 'loaded')"

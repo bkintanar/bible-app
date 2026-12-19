@@ -63,9 +63,9 @@ export function initVerseActions() {
             !chapterVerses.some(verse => selected.has(verse.id) && colours.includes(highlights[verseNumber(verse)]));
     }
 
-    function announce(message) {
+    function announce(message, showFeedback = true) {
         status.textContent = message;
-        feedback.textContent = message;
+        feedback.textContent = showFeedback ? message : '';
     }
 
     function toggle(verse) {
@@ -129,7 +129,11 @@ export function initVerseActions() {
             } else {
                 localStorage.removeItem(storageKey);
             }
-            announce(colour ? 'Highlight saved on this device.' : 'Highlight removed.');
+            if (colour) {
+                announce('Highlight saved on this device.');
+            } else {
+                announce('Highlight removed.', false);
+            }
         } catch {
             announce('Highlight changes could not be saved on this device.');
         }
