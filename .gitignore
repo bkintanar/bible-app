@@ -39,3 +39,6 @@ assets/*.osis.xml.backup.*
 assets/*.osis.xml.lock
 assets/*.osis.xml.tmp.*
 .env.pre-rotation.*
+
+# Python bytecode (scripts/audit)
+__pycache__/

@@ -1,6 +1,6 @@
 # Implementation Report
 
-**Plan**: `.claude/PRPs/plans/bible-app-audit-remediation.plan.md`
+**Plan**: `.claude/PRPs/plans/completed/bible-app-audit-remediation.plan.md`
 **Branch**: `feature/audit-remediation-phase-0`
 **Date**: 2026-08-19
 **Status**: **PARTIAL — 19 of 70 tasks complete** (13 in pass 1, 6 more in pass 2). Deliberately stopped; see *Why This Stopped*.

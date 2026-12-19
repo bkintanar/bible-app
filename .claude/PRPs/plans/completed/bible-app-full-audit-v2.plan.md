@@ -11,7 +11,7 @@ A second full-codebase audit of the KJV Bible reader (Laravel 12.67 + Livewire 3
 of an OSIS XML source of truth, nginx + PHP-FPM behind a Cloudflare tunnel). Run on 2026-11-10 by ten
 parallel, strictly read-only specialist agents plus an external-research agent. Every CRITICAL/HIGH
 claim used below was re-verified by the lead. The audit checks the current state against the v1 plan
-(`.claude/PRPs/plans/bible-app-audit-remediation.plan.md`, 19/70 tasks done) and the 16 commits since.
+(`.claude/PRPs/plans/completed/bible-app-audit-remediation.plan.md`, 19/70 tasks done) and the 16 commits since.
 
 > **Headline: the live site still serves incorrect scripture, and all three of the worst defects were
 > missed or misdiagnosed by v1.**
