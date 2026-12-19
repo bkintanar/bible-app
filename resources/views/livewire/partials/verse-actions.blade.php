@@ -1,10 +1,10 @@
-<div wire:ignore id="verse-actions" class="shrink-0">
+<div wire:ignore id="verse-actions">
     <section data-verse-toolbar hidden aria-label="Verse actions"
-             class="border-t border-gray-200 bg-white px-4 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 print:hidden">
-        <div class="mx-auto flex max-w-4xl flex-wrap items-center gap-x-2">
-            <div class="flex w-full flex-wrap items-center gap-x-2 sm:w-auto">
+             class="fixed inset-x-2 z-40 mx-auto max-w-2xl rounded-2xl border border-gray-200 bg-white px-2 py-1 text-sm text-gray-900 shadow-lg dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 print:hidden">
+        <div class="flex flex-wrap items-center gap-x-1">
+            <div class="flex w-full flex-wrap items-center gap-x-1 sm:w-auto">
                 <span data-verse-count class="mr-auto font-semibold"></span>
-                <button type="button" data-verse-action="remove" class="min-h-11 rounded-md px-2 hover:underline">Remove highlight</button>
+                <button type="button" data-verse-action="remove" class="min-h-11 rounded-md px-2 font-medium hover:underline">Remove highlight</button>
                 <button type="button" data-verse-action="clear" class="min-h-11 rounded-md px-2 hover:underline">Done</button>
             </div>
             <div role="group" aria-label="Highlight colour" class="flex">

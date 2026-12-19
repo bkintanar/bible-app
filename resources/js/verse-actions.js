@@ -10,6 +10,13 @@ export function initVerseActions() {
     const count = panel.querySelector('[data-verse-count]');
     const feedback = panel.querySelector('[data-verse-feedback]');
     const status = panel.querySelector('[data-verse-status]');
+    const toolbarObserver = new ResizeObserver(() => {
+        const height = toolbar.getBoundingClientRect().height;
+        const bottom = Number.parseFloat(getComputedStyle(toolbar).bottom) || 0;
+        // Leave enough room to scroll the last verse above the floating toolbar.
+        document.documentElement.style.setProperty('--verse-toolbar-clearance', height ? `${height + bottom}px` : '0px');
+    });
+    toolbarObserver.observe(toolbar);
     const selected = new Set();
     let focusedId = 'verse-1';
     let storageKey;

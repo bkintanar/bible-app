@@ -64,7 +64,8 @@
     .dark .page-current [data-verse-colour="blue"] { --verse-highlight: #203a61; }
     .dark .page-current [data-verse-colour="pink"] { --verse-highlight: #512c49; }
     .verse-swatch, .page-current [data-verse-colour] { background-color: var(--verse-highlight); }
-    [data-verse-toolbar] { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+    [data-verse-toolbar] { bottom: max(.5rem, env(safe-area-inset-bottom)); }
+    .chapter-touch-area { padding-bottom: var(--verse-toolbar-clearance, 0px); }
 
     .page {
         transform-style: preserve-3d;

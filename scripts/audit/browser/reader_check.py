@@ -218,8 +218,11 @@ try:
     cdp('Emulation.setDeviceMetricsOverride', {'width': 320, 'height': 640, 'deviceScaleFactor': 1, 'mobile': True})
     go('/books/Gen/chapters/3')
     wait("document.getElementById('verse-1')?.getAttribute('role') === 'button'")
+    reading_height = js("return document.getElementById('main').getBoundingClientRect().height")
     click('#verse-2'); click('#verse-1')
     check('multiple verses can be selected', js("return document.querySelector('[data-verse-count]').textContent") == '2 verses selected')
+    check('the floating toolbar does not resize the reader', js(
+        "return document.getElementById('main').getBoundingClientRect().height") == reading_height)
     click('[aria-label="Highlight pink"]')
     go('/books/Gen/chapters/3')
     check('highlights survive a reload', wait("document.querySelectorAll('.page-current [data-verse-colour=pink]').length === 2"))
@@ -229,6 +232,11 @@ try:
         " const bar = document.querySelector('[data-verse-toolbar]').getBoundingClientRect();"
         " return innerWidth === 320 && r.height >= 44 && r.left >= 0 && r.right <= visualViewport.width"
         " && r.top >= 0 && r.bottom <= visualViewport.height && bar.bottom <= visualViewport.height;"))
+    check('the last verse scrolls clear of the floating toolbar', wait(
+        "(() => { const scroller = document.querySelector('.chapter-touch-area');"
+        " scroller.scrollTo({top: scroller.scrollHeight, behavior: 'instant'});"
+        " return document.getElementById('verse-24').getBoundingClientRect().bottom"
+        " <= document.querySelector('[data-verse-toolbar]').getBoundingClientRect().top; })()"))
     click('[data-verse-action=remove]')
     check('removing a highlight affects only the selected verse', js(
         "return !document.getElementById('verse-1').dataset.verseColour && document.getElementById('verse-2').dataset.verseColour === 'pink'"))
