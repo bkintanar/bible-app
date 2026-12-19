@@ -40,10 +40,11 @@
           {{-- Focus follows the box: into it when it opens, back to the search button when it closes.
                (The input used to be its own Alpine component, so this scope could not see its
                x-ref, and its one-off x-init focus ran at page load on a hidden element.) --}}
-          <div x-data="{ searching: false }"
-               x-init="$watch('searching', open => setTimeout(() => open ? $refs.chapterSearch.focus() : $refs.searchToggle.focus()))">
+          <div class="relative" x-data="{ searching: false }"
+               x-init="$watch('searching', open => $nextTick(() => (open ? $refs.chapterSearch : $refs.searchToggle).focus({ preventScroll: true })))">
             <!-- Normal Chapter Header -->
-            <div x-show="!searching" class="flex items-center justify-between">
+            {{-- Keep the chapter header in flow so opening search preserves its height. --}}
+            <div :class="{ invisible: searching }" class="flex items-center justify-between">
                 <div class="flex flex-col space-y-1">
                     <h1 class="m-0">
                     <button type="button" @click="selector = true; mode = 'books'; book = null" aria-haspopup="dialog" title="Choose a book and chapter" class="text-xl font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-serif text-left" style="font-family: 'Charter', 'Source Serif Pro', 'Crimson Text', 'Libre Baskerville', 'PT Serif', 'Georgia', 'Times New Roman', serif;">
@@ -136,9 +137,9 @@
                 </div>
             </div>
             <!-- Search Input Header -->
-            <div x-show="searching" x-cloak class="flex items-center justify-between h-[38px]">
+            <div x-show="searching" x-cloak class="absolute inset-0 flex items-center justify-between">
                 <!-- Search Input -->
-                <div class="relative flex-1 mr-2">
+                <div class="relative min-w-0 flex-1 mr-2">
                     <input
                         x-ref="chapterSearch"
                         aria-label="Search the Bible"

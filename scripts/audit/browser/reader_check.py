@@ -161,8 +161,11 @@ try:
     check('Escape hides the popover', js("return document.getElementById('strongs-popover').hidden"))
 
     # In-chapter search box
+    header_height = "return document.querySelector('button[aria-label=\"Search\"]').closest('nav').getBoundingClientRect().height"
+    normal_height = js(header_height)
     click('button[aria-label="Search"]'); time.sleep(0.4)
     check('search box opens with focus', js("return document.activeElement && document.activeElement.getAttribute('aria-label') === 'Search the Bible'"))
+    check('opening the search box keeps the header height', js(header_height) == normal_height)
     keys(''); time.sleep(0.4)
     check('Escape closes the search box and focus returns to its button', js("return document.activeElement === document.querySelector('button[aria-label=\"Search\"]')"))
     click('button[aria-label="Search"]'); time.sleep(0.4)
