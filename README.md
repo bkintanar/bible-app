@@ -93,7 +93,8 @@ php artisan serve
 ## Tests and tooling
 
 ```bash
-composer test      # pest --parallel, in-memory SQLite + tests/Fixtures/mini-kjv.osis.xml
+composer test           # parallel tests against in-memory SQLite, without coverage
+composer test:coverage  # same tests with coverage, requires PCOV or Xdebug
 composer lint      # pint --test
 composer check     # both
 ```

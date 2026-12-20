@@ -53,7 +53,8 @@
             "@php artisan key:generate --ansi",
             "@php artisan storage:link --ansi"
         ],
-        "test": "@php vendor/bin/pest --parallel",
+        "test": "@php vendor/bin/pest --parallel --no-coverage",
+        "test:coverage": "@php vendor/bin/pest --parallel --coverage",
         "lint": "@php vendor/bin/pint --test",
         "check": [
             "@lint",
