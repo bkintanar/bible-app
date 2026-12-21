@@ -15,8 +15,12 @@ assets/kjv.osis.xml  ──osis:import──▶  database/bible_app.sqlite  ─�
 
 - **The OSIS XML is the source of truth.** The database is a projection of it, rebuilt by
   `osis:import` and checked against it by `osis:verify --content`. Never edit scripture in the DB.
-- For red-letter attribution, follow [King James Bible Online’s Words of Jesus index](https://www.kingjamesbibleonline.org/what-did-jesus-say/).
-  Make attribution changes in the OSIS `<q who="Jesus">` spans and re-import the affected chapters.
+- The red-letter baseline is [eBible.org’s KJV](https://ebible.org/eng-kjv/), the edition described
+  in [Premium Black Bible’s red-letter guide](https://premiumblackbible.com/articles/red-letter-bible-jesus-words.html).
+  Red lettering marks Jesus speaking in the passage. In Mark 12:37 and 14:72, the narration and
+  Peter’s recollection stay unmarked. In Luke 8:45, only Jesus’ question is marked. In Luke 11:2,
+  Jesus’ instruction before the prayer is marked too. Make changes in the OSIS `<q who="Jesus">`
+  spans and re-import the affected chapters.
 - `database/runtime.sqlite` holds cache, rate limiter, queue and failed jobs, so page views never
   write the scripture database.
 - The verse-title editor (`/admin/verse-titles`, login required) writes the XML, logs every change
