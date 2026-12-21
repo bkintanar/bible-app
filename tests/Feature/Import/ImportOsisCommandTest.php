@@ -53,6 +53,21 @@ it('does not append study-note text to the verse text', function () {
 
 // --- red letters across verse boundaries (DOM-2) ------------------------------------------------
 
+it('reports red-letter passages and distinct verses for the current import', function () {
+    seedBooks();
+    $file = base_path('tests/Fixtures/mini-kjv.osis.xml');
+
+    $this->artisan('osis:import', ['file' => $file])
+        ->expectsOutput('   🔴 Red-letter passages: 319')
+        ->expectsOutput('   🔴 Red-letter verses: 317')
+        ->assertSuccessful();
+
+    $this->artisan('osis:import', ['file' => $file, '--chapter' => 'Gen.1'])
+        ->expectsOutput('   🔴 Red-letter passages: 0')
+        ->expectsOutput('   🔴 Red-letter verses: 0')
+        ->assertSuccessful();
+});
+
 it('marks a continuation verse inside a multi-verse quote as Christ\'s words (John 3:16)', function () {
     projectFixture();
 

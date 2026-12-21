@@ -40,7 +40,10 @@ class ImportOsisCommand extends Command
 
     private $divineNameCount = 0;
 
-    private $redLetterCount = 0;
+    private int $redLetterPassageCount = 0;
+
+    /** @var array<int, true> Verse IDs with red-letter passages in this import. */
+    private array $redLetterVerseIds = [];
 
     private $titleCount = 0;
 
@@ -1288,7 +1291,8 @@ class ImportOsisCommand extends Command
             'updated_at' => now(),
         ]);
 
-        $this->redLetterCount++;
+        $this->redLetterPassageCount++;
+        $this->redLetterVerseIds[$verseId] = true;
     }
 
     private function importDivineName($element, $verseId)
@@ -1707,7 +1711,8 @@ class ImportOsisCommand extends Command
         $this->line('   🔤 Word Elements: '.$this->wordElementCount);
         $this->line('   ✒️  Translator Changes: '.$this->translatorChangeCount);
         $this->line('   👑 Divine Names: '.$this->divineNameCount);
-        $this->line('   🔴 Red Letter Text: '.$this->redLetterCount);
+        $this->line('   🔴 Red-letter passages: '.$this->redLetterPassageCount);
+        $this->line('   🔴 Red-letter verses: '.count($this->redLetterVerseIds));
         $this->line('   📚 Titles: '.$this->titleCount);
 
         // Show title type breakdown
@@ -1739,7 +1744,8 @@ class ImportOsisCommand extends Command
         $this->books = [];
         $this->chapters = [];
         $this->verseCount = $this->wordElementCount = $this->translatorChangeCount = $this->divineNameCount = 0;
-        $this->redLetterCount = $this->titleCount = $this->poetryLineCount = $this->paragraphCount = 0;
+        $this->redLetterPassageCount = $this->titleCount = $this->poetryLineCount = $this->paragraphCount = 0;
+        $this->redLetterVerseIds = [];
         $this->xpath = null;
         $this->doc = null; // frees the previous run's DOM (~400MB for the full KJV)
         $this->currentParagraphStart = null;
